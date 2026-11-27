@@ -197,6 +197,11 @@ def status():
 
     return jsonify(toret)
 
+@app.route("/download/<path:nome>")
+def download(nome):
+    #LOG_DIR = os.path.join(app.root_path, "static", "logs")
+    LOG_DIR = os.path.join(app.root_path)
+    return send_from_directory(LOG_DIR, nome, as_attachment=True)
 
 
 @app.route('/logs')
@@ -228,8 +233,12 @@ def logs():
         print(p)
         cdir = cdir + f"<br> - {p}"
         if str(p).split(".")[-1].lower() == "json"  and str(p)[-8:]=='run.json':
-            with open (str(p), 'r', encoding="utf-8") as fh:
-                cdir = cdir+ "<table border=1 cellspacing=0><tr><td><pre>" + json.dumps(json.loads(fh.read()), indent=3) +"</pre></table>"
+        
+            if p in ['PCP_snflk_c_run.json'] or "snflk_data" in str(p):
+                pass
+            else:
+                with open (str(p), 'r', encoding="utf-8") as fh:
+                    cdir = cdir+ "<table border=1 cellspacing=0><tr><td><pre>" + json.dumps(json.loads(fh.read()), indent=3) +"</pre></table>"
         elif str(p).split(".")[-1].lower() == "html":
             print (str(p))
             print (str(p))
@@ -332,7 +341,7 @@ def hello():
         return("setting up... a minute, please...")
 
     #print (json.dumps(tasks))
-    table = "<table border=1 cellspacing=0 cellpadding=1><tr style='background:silver'><td>task_id<td align=center>status<TD>call / script<td>Period (mins)<td>lastrun<td>ret<td>T watch<td>T proc"
+    table = "<table border=1 cellspacing=0 cellpadding=1><tr style='background:silver;font-weight:bold;'><td>task_id<td align=center>status<TD>call / script<td>Period (mins)<td align=center>lastrun<td align=center>ret<td>T watch<td>T proc"
 
     for ek in tasks.keys():
         if ek=="main cycle" or ek=="main" or ek=="r_peter":
@@ -344,27 +353,44 @@ def hello():
             # !!!!!   tasks[ek]['ets']=[0,0]
 
 
-        table += f"<tr><td align=left>{ek}<td align=center>{status[ek]}<td>{tasks[ek]['call']} /{tasks[ek]['script']} "
+        table += f"<tr><td align=left>{ek}"
+        if status[ek]=="on":
+            table += f"<td align=center ><span style='background:lime'><b>&nbsp;{status[ek]}&nbsp;</b></span>"
+        
+        else:
+            table += f"<td align=center>{status[ek]}"
+
+        table += f"<td>{tasks[ek]['call']} /{tasks[ek]['script']} "
         table += f"<td align=right>{tasks[ek]['period']:.2f}"
-        table += f"<td align=right>{tasks[ek]['lrun']}"
         #table += f"<td align=right>{'ret'}"
 
         if 'ret' in  tasks[ek].keys():
-            table += f"<td align=right>{tasks[ek]['ret']}"
+            if tasks[ek]['ret'] == " - not yet called - ":
+                table += f"<td align=center>-"
+                table += f"<td align=center>-"
+            else:
+                table += f"<td align=right>{tasks[ek]['lrun']}"
+                table += f"<td align=right>{tasks[ek]['ret']}"
         else:
+            table += f"<td align=right>{tasks[ek]['lrun']}"
             table += f"<td align=right> - no ret (!)"
 
         if 'ets' in  tasks[ek].keys() and tasks[ek]['ets'][0]!=None:
             table += f"<td align=right>{tasks[ek]['ets'][0]:.3f}"
             table += f"<td align=right>{tasks[ek]['ets'][1]:.3f}"
+        else:
+            table += f"<td align=center>-"
+            table += f"<td align=center>-"
+
 
 
     table += "</table>"
 
+    """
     table2="<table border=1  cellspacing=0 cellpadding=1><tr style='background:silver'>"
     table2 += f"<tr><td><colspan =2>lpret:{lpret}"
     table2 += "<tr><td>#<td>"
-    
+    """
     """
     for ep in lpret :
 
@@ -386,7 +412,7 @@ def hello():
                 #table2 += f"<tr><td align=right>{ep.pid}<td align=right>{ep.returncode}"
     """
 
-    table2 += "</table>"
+    #table2 += "</table>"
 
     table3="<table border=1 id=table_history onclick='copyTable(this)' cellspacing=0 cellpadding=1><tr style='background:silver'>"
     table3 += f"<tr><td>CPU usage {psutil.cpu_percent(interval=3)}"
@@ -435,6 +461,8 @@ def hello():
 
 
     table3 += "</pre>"
+    table3 += "</table>"
+    """
     table3 += ( 
         "<TR><TD>"
         " <a href='./status' target=_new>status</a> "
@@ -444,6 +472,7 @@ def hello():
         " <a href='./logs' target=_new>logs</a>"
         "</table>"
         )
+    """
 
     resp = f"""<html>
     <head>
@@ -464,14 +493,22 @@ def hello():
     </form>
     <h2>History</h2>
     {table3}
-    <h2>sub-processes</h2>
-    {table2}
+    """ + """<a href='./status' target=_new>status</a> 
+        <a href='./zstatus' target=_new>zstatus</a> 
+        <a href='./history' target=_new>history</a>
+        <a href='./logs' target=_new>logs</a> """   +     f"""
     <hr color=lime>
     Version {version}, running at {hostname} ({now}) [{ostatus['nk']}]
     </body>
     </html>
     """
 
+    """
+
+    <h2>sub-processes</h2>
+    {table2}
+    """
+    
     return resp
 
 
@@ -564,7 +601,7 @@ def edittasks():
                     with open(task_status, "w", encoding="utf-8") as f: json.dump(status, f, ensure_ascii=False, indent=3)
                     r_peter()
   
-    table = "<form action='/edittasks' method=POST><table border=1 cellspacing=0 cellpadding=1><tr style='background:silver'><td>task_status<td>task_id<td>pipeline<td>lastrun<td>Period (mins)<td>ret<td>T watch<td>T proc"
+    table = "<form action='/edittasks' method=POST><table border=1 cellspacing=0 cellpadding=1><tr style='background:silver;font-weight:bold;'><td>task_status<td>task_id<td>pipeline<td>lastrun<td>Period (mins)<td align=center>ret<td>T watch<td>T proc"
 
     for ek in tasks.keys() :
         #print (" ==========================", ek)
@@ -573,7 +610,7 @@ def edittasks():
         else:
             bgcolor = 'lime' if status[ek] == "on" else "orange"
 
-            table += f"<tr><td>{status[ek]}<button name='{ek}' id='s_{ek}' value='{status[ek]}' onclick='submit()' style='background:{bgcolor}' title='click to change status'> {status[ek]} <td>{ek}<td>{tasks[ek]['call']} {tasks[ek]['script']}<td>{tasks[ek]['lrun']}"
+            table += f"<tr><td align=center>  <button name='{ek}' id='s_{ek}' value='{status[ek]}' onclick='submit()' style='background:{bgcolor}' title='click to change status'> {status[ek]} <td>{ek}<td>{tasks[ek]['call']} {tasks[ek]['script']}<td>{tasks[ek]['lrun']}"
             table += f"<td align=right>{tasks[ek]['period']:.0f}"
 
             if 'ret' in  tasks[ek].keys():
@@ -641,7 +678,8 @@ def r_peter():
     tasks  = json.load(open(r_tasks))
     status = json.load(open(task_status))
 
-    print( "\n\n» Starting r_peter  (", ostatus['nk'],"):", str(datetime.datetime.now())[0:19] )
+    print( "\n\n------------------------------------------------------------")
+    print( " Starting r_peter  (", ostatus['nk'],"):", str(datetime.datetime.now())[0:19] )
     
     print (f"| id {" ":18s} | task status and execution")
     for et in tasks.keys():
@@ -653,7 +691,7 @@ def r_peter():
                 print("")
                 pass
             else:
-                print (" status on: ", end="")
+                #print (" status on: ", end="")
                 #print('time check:')
                 #print('time check: now', datetime.datetime.now(datetime.UTC))
                 #print('time check: then', datetime.datetime.strptime( tasks[et]["lrun"], "%Y-%m-%d %H:%M:%S" ).replace(tzinfo=datetime.UTC))
@@ -662,14 +700,14 @@ def r_peter():
                 
                 #totsecs=difference.days*24*60*60+difference.seconds    
                 totsecs=difference.total_seconds()    
-                print ("totsecs:", totsecs)
+                print ("totsecs:", totsecs, end ="")
 
                 #print ('time check: ', totsecs, ' totsecs')    
                 #print (f"time check: {et:>22s} | {tasks[et]['lrun']:>20s} | {totsecs:.0f} |", end = "")
                 #print (f"time check: {totsecs/60} compared to  {tasks[et]['period']}", end = "")
 
                 if totsecs/60 > tasks[et]['period']:
-                    print (f"  ============================= calling {et} ..." )
+                    print (f"\n  ===== calling {et} ..." )
 
                     bc = [time.perf_counter(), time.process_time()]
                    
@@ -698,7 +736,7 @@ def r_peter():
                     tasks[et]["ets"]=[pc[0]-bc[0], pc[1]-bc[1]]
 
                 else:
-                    print (" (... not yet time:", tasks[et]['period']*60, ")")
+                    print (" (... not yet:", tasks[et]['period']*60, ")")
 
     now = str(datetime.datetime.now())[0:19]
     tasks['main cycle']['lrun' ] = now
@@ -843,7 +881,6 @@ with open(ostat, "w") as f:
 
 ## Calling r_peter()
 r_peter()
-
 
 def test_job():
     print(f"TEST JOB EXECUTED at {datetime.datetime.now()}")
