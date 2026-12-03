@@ -92,6 +92,7 @@ def get_enviro(verbose=True):
         "script_name": file_name,
         "url": url,
         "prefix": None if file_name == "unknown" else file_name[:3],
+        "user": None if file_name == "unknown" else file_name[:3],
         "hostname": hostname,
         "ip": ip,
         "now":now,
