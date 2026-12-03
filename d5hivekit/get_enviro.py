@@ -1,6 +1,6 @@
 # d5hivekit/get_enviro.py
 
-
+import datetime
 import os
 import socket
 import sys
@@ -10,6 +10,8 @@ HUBS = {
     "eosc eu node": "https://eu-2.notebooks.open-science-cloud.ec.europa.eu",
     "copernicus dataspace": "https://jupyterhub.dataspace.copernicus.eu",
 }
+
+
 
 
 def get_enviro(verbose=True):
@@ -81,16 +83,19 @@ def get_enviro(verbose=True):
     except Exception:
         ip = "unknown"
 
-
+    now = str(datetime.datetime.now())[0:19]
+    today = now[:10]
 
     info = {
-                "enviro": enviro,
+        "enviro": enviro,
         "work_dir": work_dir,
         "script_name": file_name,
         "url": url,
         "prefix": None if file_name == "unknown" else file_name[:3],
         "hostname": hostname,
         "ip": ip,
+        "now":now,
+        "today":today
     }
 
     if verbose:
@@ -98,3 +103,16 @@ def get_enviro(verbose=True):
             print(f"{key}: {value}")
 
     return info
+
+
+
+import subprocess
+
+CLOUD_NOTEBOOKS = {"google colab", "kaggle", "deepnote",
+                   "copernicus dataspace", "eosc eu node"}
+
+def install(enviro, *packages):
+    """pip install the packages a bee needs, in cloud notebooks only."""
+    if enviro in CLOUD_NOTEBOOKS and packages:
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", *packages],
+                       check=True)
