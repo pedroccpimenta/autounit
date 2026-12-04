@@ -2,3 +2,4 @@
 """d5hivekit: support functions for D5-Bees."""
 
 from .get_enviro import get_enviro
+from .get_secret import get_secret

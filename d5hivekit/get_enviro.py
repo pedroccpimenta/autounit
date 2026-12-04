@@ -6,6 +6,8 @@ import socket
 import sys
 from urllib.parse import quote, unquote
 
+from . import state
+
 HUBS = {
     "eosc eu node": "https://eu-2.notebooks.open-science-cloud.ec.europa.eu",
     "copernicus dataspace": "https://jupyterhub.dataspace.copernicus.eu",
@@ -102,6 +104,10 @@ def get_enviro(verbose=True):
     if verbose:
         for key, value in info.items():
             print(f"{key}: {value}")
+
+
+
+    vars(state).update(info)
 
     return info
 
