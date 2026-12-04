@@ -5,7 +5,7 @@ import time
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 
-import clts_pcp as clts
+#import clts_pcp as clts
 
 from . import state
 
@@ -13,7 +13,7 @@ from .get_secret import get_secret
 
 RESEND_HOSTS = {"pc1395"}
 
-def send_email(subject, email_addresses, gmail_creds=None, resend_creds=None,
+def send_email(subject, toem, email_addresses, gmail_creds=None, resend_creds=None,
                reply_to="ppimenta@ipmaia.pt"):
     """Email the clts report. Return (list_sent, list_of_errors)."""
     sent, ems, errors = [], 0, []
@@ -34,7 +34,7 @@ def send_email(subject, email_addresses, gmail_creds=None, resend_creds=None,
         errors.append(error)
     else:
         try:
-            toem = clts.listtimes()
+            #toem = clts.listtimes()
             
             text =  f"{toem}"
             html = f'<html><body style="font-family:Manrope;">{toem}<hr color=orange>'
