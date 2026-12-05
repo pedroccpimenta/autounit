@@ -16,7 +16,7 @@ HUBS = {
 
 
 
-def get_enviro(verbose=True):
+def get_enviro(verbose=False):
     """Return a dict describing where the d5-bee is flying."""
     caller = sys._getframe(1).f_globals     # the script or notebook calling this
     env = os.environ
@@ -100,6 +100,11 @@ def get_enviro(verbose=True):
         "now":now,
         "today":today
     }
+
+
+    if enviro=="google colab":
+      from google.colab import userdata  
+
 
     if verbose:
         for key, value in info.items():
