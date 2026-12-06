@@ -202,7 +202,7 @@ else:
   creds = json.loads(open(f'./secrets/PCP-duolingo.json', 'r').read())  
 
 print ("\n\nmanifesto:" , creds['manifesto'] )
-print (creds )
+#print (creds )
 user = creds['user']
 jwt = creds['jwt']
 
@@ -397,13 +397,14 @@ try:
 
   if enviro=="render":
     kcreds = json.loads(open(f'/etc/secrets/{user}-{kafka_service}.json', 'r').read())  
+    pemloc =  f'/etc/secrets/{user}-{kafka_service}.pem'
     #pemfile = open(f'/etc/secrets/{user}-{kafka_service}.pem',"r").read()
   else:
-    kcreds = json.loads(open(f'./secrets/{user}-{kafka_service}.json', 'r').read())  
-    #pemfile = open(f'./secrets/{user}-{kafka_service}.pem', 'r').read()  
+    kcreds = json.loads(open(f'./secrets/{user}-{kafka_service}.json', 'r').read())
+    #pemfile = open(f'./secrets/{user}-{kafka_service}.pem', 'r').read()
+    pemloc =  f'./secrets/{user}-{kafka_service}.pem'
 
-
-  print ("kcreds:", kcreds)
+  #print ("kcreds:", kcreds)
   #print ("pemfile:", pemfile)
 
   conf = {
@@ -412,7 +413,7 @@ try:
       "sasl.mechanisms": kcreds["sasl.mechanisms"],
       "sasl.username": kcreds["sasl.username"],
       "sasl.password": kcreds["sasl.password"],
-      "ssl.ca.location": f'./secrets/{user}-{kafka_service}.pem',
+      "ssl.ca.location": pemloc
   }
 
   print (json.dumps(conf, sort_keys=True, indent=2))
