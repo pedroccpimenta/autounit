@@ -10,6 +10,7 @@ def get_secret(file):
     if state.enviro is None:
         raise RuntimeError("call get_enviro() first")   # a bug in the bee: fail loudly
 
+        print(" > enviro: ", enviro)
     try:
         if state.enviro == "google colab":
             from google.colab import userdata
