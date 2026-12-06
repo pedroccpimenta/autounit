@@ -1,44 +1,41 @@
 # d5hivekit/send_kafka.py
 import json
 
-from . import state
+from .get_secret import get_secret
 
 
-def send_kafka(topic, msg, kafka_creds="PCP-kafka_mosure"):
+def send_kafka(topic, msg, kafka_creds, kafka_cert=None):
     """Send one message to Kafka. Return (status_message, n_bytes, error)."""
+    tag = "[d5hivekit.send_kafka()]"
     topic = topic.strip().replace(" ", "_")
+
     try:
         from confluent_kafka import Producer
 
-        if state.enviro == "google colab":
-            from google.colab import userdata
-            kcreds = json.loads(userdata.get(f"{kafka_creds}.json"))
-            pemloc = f"{kafka_creds}.pem"
-            with open(pemloc, "w") as fh:
-                fh.write(userdata.get(f"{kafka_creds}.pem"))
-        else:
-            folder = "/etc/secrets" if state.enviro == "render" else "./secrets"
-            with open(f"{folder}/{kafka_creds}.json", "r") as fh:
-                kcreds = json.load(fh)
-            pemloc = f"{folder}/{kafka_creds}.pem"
+        conf, error = get_secret(kafka_creds)
+        if "manifesto" in conf.keys():
+	        conf.pop("manifesto", None)       # a note for humans, not a Kafka setting
 
-        names = ["bootstrap.servers", "security.protocol", "sasl.mechanisms",
-                 "sasl.username", "sasl.password"]
-        conf = {n: kcreds[n] for n in names}
-        conf["ssl.ca.location"] = pemloc
+
+        if error:
+            raise RuntimeError(error)
+
+        if kafka_cert:
+            conf.pop("ssl.ca.location", None)       # drop any old path from the JSON
+            conf["ssl.ca.pem"], error = get_secret(kafka_cert)
+            if error:
+                raise RuntimeError(error)
 
         payload = json.dumps(msg, default=str).encode("utf-8")
-
         p = Producer(conf)
         p.produce(topic, key="script", value=payload)
 
         if p.flush(30):
-            error = "not sent within 30 s"
-            return f"[d5hivekit.send_kafka()] 🚧 📜 {kafka_creds}/{topic}: {error}", 0, error
+            raise TimeoutError("not sent within 30 s")
 
-        return (f"[d5hivekit.send_kafka()] ✅ 📜 message handed to {kafka_creds}/{topic} ({len(payload)} bytes)",
+        return (f"{tag} ✅ 📜 message handed to {kafka_creds}/{topic} ({len(payload)} bytes)",
                 len(payload), None)
 
     except Exception as err:
         error = f"{type(err).__name__}: {err}"
-        return f"[d5hivekit.send_kafka()] 🚧 📜 Error in {kafka_creds}/{topic}: {error}", 0, error
+        return f"{tag} 🚧 📜 Error in {kafka_creds}/{topic}: {error}", 0, error

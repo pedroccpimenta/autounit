@@ -25,6 +25,9 @@ def get_secret(file):
             with open(file, "r", encoding="utf-8") as fh:
                 text = fh.read()
 
+        if not file.endswith(".json"):
+            return text, None                 # .pem and other secrets: plain text
+
         return json.loads(text), None
 
     except json.JSONDecodeError as e:

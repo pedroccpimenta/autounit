@@ -17,7 +17,7 @@ def send_email(subject, toem, email_addresses, gmail_creds=None, resend_creds=No
                reply_to="ppimenta@ipmaia.pt"):
     """Email the clts report. Return (list_sent, list_of_errors)."""
     sent, ems, errors = [], 0, []
-    html, toem = "", ""
+    html = ""
     lenmsg = 0
 
     
