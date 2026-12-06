@@ -21,7 +21,7 @@ def get_secret(file):
             file = os.path.basename(file)
             text = UserSecretsClient().get_secret(file)
 
-            if name.endswith(".pem"):                 # Kaggle flattens line breaks
+            if file.endswith(".pem"):                 # Kaggle flattens line breaks
                 body = re.sub(r"-----[A-Z ]+-----|\s", "", text)
                 text = ("-----BEGIN CERTIFICATE-----\n"
                         + "\n".join(textwrap.wrap(body, 64))
