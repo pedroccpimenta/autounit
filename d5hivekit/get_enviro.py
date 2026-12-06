@@ -58,6 +58,9 @@ def get_enviro(verbose=False):
           file_name = unquote(session["name"])
           file_id = session["path"].split("fileId=")[-1]
           url = f"https://colab.research.google.com/drive/{unquote(file_id)}"
+        elif enviro == "kaggle":
+            file_name = "kaggle-notebook"  
+            url = None
         elif enviro in HUBS:
             path = env["JPY_SESSION_NAME"]
             file_name = os.path.basename(path)
