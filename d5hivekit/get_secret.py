@@ -20,6 +20,13 @@ def get_secret(file):
             from kaggle_secrets import UserSecretsClient
             file = os.path.basename(file)
             text = UserSecretsClient().get_secret(file)
+
+            if name.endswith(".pem"):                 # Kaggle flattens line breaks
+                body = re.sub(r"-----[A-Z ]+-----|\s", "", text)
+                text = ("-----BEGIN CERTIFICATE-----\n"
+                        + "\n".join(textwrap.wrap(body, 64))
+                        + "\n-----END CERTIFICATE-----\n")
+
         else:
             if state.enviro == "render":
                 path = os.path.join("/etc/secrets", os.path.basename(file))
