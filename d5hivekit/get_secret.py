@@ -15,6 +15,9 @@ def get_secret(file):
             from google.colab import userdata
             file = os.path.basename(file)
             text = userdata.get(file)
+        elif state.enviro == "kaggle":
+            from kaggle_secrets import UserSecretsClient
+            text = UserSecretsClient().get_secret(name)
         else:
             if state.enviro == "render":
                 path = os.path.join("/etc/secrets", os.path.basename(file))
