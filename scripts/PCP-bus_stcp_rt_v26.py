@@ -810,24 +810,47 @@ hora=str(datetime.datetime.now())[11:13]
 #if sendmail and (hora in horaemail):
 
 if send_mail and email_addresses!=[]:
+  print ("Request to send enviro:", enviro)
+  #return
+  subject = context
+  toem=clts.listtimes()
+  text = toem+"\nEsta é uma mensagem automática."
+  html = "<html><body style=''font-family:Montserrat;''>"+toem+ "<hr color=orange>"
+  html = html +f"This message (approx {len(html)+50}) is an automated notification from "+ context +"</body></html>"
 
-    toem=clts.listtimes()
+  if enviro == "render":
+    import resend
+    credsgmail=json.load( open("/etc/secrets/PCP-resend.json" ))
+    resend.api_key = credsgmail['api-key']
+    for em in email_addresses:
+      r = resend.Emails.send({
+        "from": credsgmail['from'],
+        "to": f"{em} <{em}>",
+        "subject": subject,
+        "html": html
+      })
+      print (f"render-email sending to {em}", r)
+      time.sleep(3)
+
+  else:
 
     from email.mime.text import MIMEText
     from email.mime.multipart import MIMEMultipart
     import smtplib, ssl
 
     # V25
-    if enviro=="google colab":
+    print (" AGAIN enviro:", enviro, "em hostname:", hostname)
+    if enviro=="jupyter":
       credsgmail=json.loads(userdata.get('configGMail_PCP.json') )
     else:
+      epath=""
+
       try:
-          with open(f'./secrets/configGMail_{hostname}.json', 'r') as fh:
+          print("Trying to open " , f'{epath}secrets/configGMail_{hostname}.json')
+          with open(f'{epath}secrets/configGMail_{hostname}.json', 'r') as fh:
               credsgmail=json.loads(fh.read())
       except Exception as err:
-        print ("Error:", e)
-
-    print  (f"username:{credsgmail['UserName']}")
+        print ("Error:", err)
 
     try:
 
@@ -874,8 +897,8 @@ if send_mail and email_addresses!=[]:
 print (f"dumping clts.listtimes() to {script.replace(".py", "_run.json")}")  
 if enviro!='render':
   now=str(datetime.datetime.now())[:19]
-  with open(f"{script.replace(".py", f"_{now.replace(":","_")}_run.html")}", "w") as fh:
+  with open(f"{script.replace(".py", f"_{now.replace(":","_")}_run.html")}", "w", encoding = "utf-8") as fh:
     fh.write(clts.listtimes())
 else:
-  with open(f"{script.replace(".py", "_run.html")}", "w") as fh:
+  with open(f"{script.replace(".py", "_run.html")}", "w", encoding='utf-8') as fh:
     fh.write(clts.listtimes())
