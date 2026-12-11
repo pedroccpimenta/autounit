@@ -47,6 +47,9 @@ import os, sys
 
 if "google.colab" in sys.modules:
     enviro = "google colab"
+elif "RENDER" in env:
+        enviro = "render"
+
 elif "KAGGLE_KERNEL_RUN_TYPE" in os.environ:
     enviro = "kaggle"
 elif "DATABRICKS_RUNTIME_VERSION" in os.environ:
