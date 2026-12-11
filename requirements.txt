@@ -16,6 +16,7 @@ gunicorn
 mailersend
 psutil
 psycopg
+pymongo
 pymysql
 requests
 resend
