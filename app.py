@@ -230,7 +230,7 @@ def logs():
                     (p for p in here.iterdir() if "creds" not in p.name.lower()),
                     key=lambda p:(p.is_file(), p.name.lower())
         ):
-        print(p)
+        #print(p)
         cdir = cdir + f"<br> - {p}"
         #if str(p).split(".")[-1].lower() == "json"  and str(p)[-8:]=='run.json':
         if   str(p)[-8:]=='run.json':
