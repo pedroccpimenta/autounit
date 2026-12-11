@@ -830,7 +830,7 @@ if send_mail and email_addresses!=[]:
         "html": html
       })
       print (f"render-email sending to {em}", r)
-      time.sleep(3)
+      #time.sleep(3)
 
   else:
 
@@ -852,45 +852,45 @@ if send_mail and email_addresses!=[]:
       except Exception as err:
         print ("Error:", err)
 
-    try:
+  try:
 
-        message = MIMEMultipart("alternative")
-        message["Subject"] = context
+      message = MIMEMultipart("alternative")
+      message["Subject"] = context
 
-        message["From"]=credsgmail['UserFrom']
-        message["To"]=", ".join(email_addresses)
-        message["Reply-To"]="ppimenta@ipmaia.pt"
+      message["From"]=credsgmail['UserFrom']
+      message["To"]=", ".join(email_addresses)
+      message["Reply-To"]="ppimenta@ipmaia.pt"
 
-        text = toem+"\nEsta é uma mensagem automática."
+      text = toem+"\nEsta é uma mensagem automática."
 
-        html = "<html><body style=''font-family:Montserrat;''>"+toem+ "<hr color=orange>"
-        html = html +"This message is an automated notification from "+ context +"</body></html>"
+      html = "<html><body style=''font-family:Montserrat;''>"+toem+ "<hr color=orange>"
+      html = html +"This message is an automated notification from "+ context +"</body></html>"
 
-        # Turn these into plain/html MIMEText objects
-        part1 = MIMEText(text, "plain")
-        part2 = MIMEText(html, "html")
+      # Turn these into plain/html MIMEText objects
+      part1 = MIMEText(text, "plain")
+      part2 = MIMEText(html, "html")
 
-        # Add HTML/plain-text parts to MIMEMultipart message
-        # The email client will try to render the last part first
-        message.attach(part1)
-        message.attach(part2)
+      # Add HTML/plain-text parts to MIMEMultipart message
+      # The email client will try to render the last part first
+      message.attach(part1)
+      message.attach(part2)
 
-        port=465 # SSL
+      port=465 # SSL
 
-        # Create a secure SSL context
-        ssl_context = ssl.create_default_context()
+      # Create a secure SSL context
+      ssl_context = ssl.create_default_context()
 
-        with smtplib.SMTP_SSL("smtp.gmail.com", port, context=ssl_context) as server:
-          server.login(credsgmail['UserName'], credsgmail['UserPwd'])
-          sender_email = credsgmail['UserFrom']
-          server.sendmail(sender_email,email_addresses, message.as_string())
-        print ("Notificação enviada.")
-        clts.elapt[f"After sending email"] = clts.deltat(tstart)        # add an entry to elapt dictionary
-    except Error as e:
-        print('A notificação não foi enviada:', e)
-        clts.elapt[f"email not sent ({e})"] = clts.deltat(tstart)       # add an entry to elapt dictionary
-    finally:
-        pass
+      with smtplib.SMTP_SSL("smtp.gmail.com", port, context=ssl_context) as server:
+        server.login(credsgmail['UserName'], credsgmail['UserPwd'])
+        sender_email = credsgmail['UserFrom']
+        server.sendmail(sender_email,email_addresses, message.as_string())
+      print ("Notificação enviada.")
+      clts.elapt[f"After sending email"] = clts.deltat(tstart)        # add an entry to elapt dictionary
+  except Error as e:
+      print('A notificação não foi enviada:', e)
+      clts.elapt[f"email not sent ({e})"] = clts.deltat(tstart)       # add an entry to elapt dictionary
+  finally:
+      pass
 
 
 # Dumping clts.listtimes()
