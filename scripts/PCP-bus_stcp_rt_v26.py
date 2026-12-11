@@ -864,3 +864,14 @@ if send_mail and email_addresses!=[]:
         clts.elapt[f"email not sent ({e})"] = clts.deltat(tstart)       # add an entry to elapt dictionary
     finally:
         pass
+
+
+# Dumping clts.listtimes()
+print (f"dumping clts.listtimes() to {script.replace(".py", "_run.json")}")  
+if enviro!='render':
+  now=str(datetime.datetime.now())[:19]
+  with open(f"{script.replace(".py", f"_{now.replace(":","_")}_run.html")}", "w") as fh:
+    fh.write(clts.listtimes())
+else:
+  with open(f"{script.replace(".py", "_run.html")}", "w") as fh:
+    fh.write(clts.listtimes())
