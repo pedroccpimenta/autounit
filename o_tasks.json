@@ -36,7 +36,7 @@
 	"pcp_snowflake_d": {
 
 		"call": "python", 
-		"script": "scripts/PCP_snflk_d.py", 
+		"script": "scripts/PCP-snflk_d.py", 
 		"lrun": "2025-12-23 10:20:46", 
 		"period": 479.7, 
 		"ets": [null, null], 
@@ -55,6 +55,22 @@
 		"script": "scripts/PCP-godlink_v1.py", 
 		"lrun": "2025-12-23 10:20:46", 
 		"period": 8.0, 
+		"ets": [null, null], 
+		"ret": " - not yet called - "
+	},
+	"pcp_weatherbit": {
+		"call": "python", 
+		"script": "scripts/PCP-weatherbit_io_v1_d1p.py", 
+		"lrun": "2025-12-23 10:20:46", 
+		"period": 30.0, 
+		"ets": [null, null], 
+		"ret": " - not yet called - "
+	},
+	"pcp_xweather_prev": {
+		"call": "python", 
+		"script": "scripts/PCP-xweather_prev.py", 
+		"lrun": "2025-12-23 10:20:46", 
+		"period": 1440, 
 		"ets": [null, null], 
 		"ret": " - not yet called - "
 	},
