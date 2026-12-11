@@ -590,41 +590,42 @@ if send_mail and email_addresses!=[] and hora in horaemail :
       except Exception as err:
         print ("Error:", err)
 
-  try:
-    
-      message = MIMEMultipart("alternative")
-      message["Subject"] = subject
+    try:
+      
+        message = MIMEMultipart("alternative")
+        message["Subject"] = subject
 
-      message["From"]=credsgmail['UserFrom']
-      message["To"]=", ".join(email_addresses)
-      message["Reply-To"]="ppimenta@ipmaia.pt"
+        message["From"]=credsgmail['UserFrom']
+        message["To"]=", ".join(email_addresses)
+        message["Reply-To"]="ppimenta@ipmaia.pt"
 
-      # Turn these into plain/html MIMEText objects
-      part1 = MIMEText(text, "plain")
-      part2 = MIMEText(html, "html")
+        # Turn these into plain/html MIMEText objects
+        part1 = MIMEText(text, "plain")
+        part2 = MIMEText(html, "html")
 
-      # Add HTML/plain-text parts to MIMEMultipart message
-      # The email client will try to render the last part first
-      message.attach(part1)
-      message.attach(part2)
+        # Add HTML/plain-text parts to MIMEMultipart message
+        # The email client will try to render the last part first
+        message.attach(part1)
+        message.attach(part2)
 
-      port=465 # SSL
+        port=465 # SSL
 
-      # Create a secure SSL context
-      ssl_context = ssl.create_default_context()
+        # Create a secure SSL context
+        ssl_context = ssl.create_default_context()
 
-      with smtplib.SMTP_SSL("smtp.gmail.com", port, context=ssl_context) as server:
-        server.login(credsgmail['UserName'], credsgmail['UserPwd'])
-        sender_email = credsgmail['UserFrom']
-        server.sendmail(sender_email,email_addresses, message.as_string())
-  except Exception as e:
-      print('A notificação não foi enviada:', e)
-      clts.elapt[f"email not sent ({e})"] = clts.deltat(tstart)       # add an entry to elapt dictionary
-  finally:
-      pass
+        with smtplib.SMTP_SSL("smtp.gmail.com", port, context=ssl_context) as server:
+          server.login(credsgmail['UserName'], credsgmail['UserPwd'])
+          sender_email = credsgmail['UserFrom']
+          server.sendmail(sender_email,email_addresses, message.as_string())
+    except Exception as e:
+        print('A notificação não foi enviada:', e)
+        clts.elapt[f"email not sent ({e})"] = clts.deltat(tstart)       # add an entry to elapt dictionary
+    finally:
+        pass
 
-  print (f"Notificação enviada {email_addresses} (len(html):{len(html)}).")
-  clts.elapt[f"After sending email"] = clts.deltat(tstart)        # add an entry to elapt dictionary
+    print (f"Notificação enviada {email_addresses} (len(html):{len(html)}).")
+    clts.elapt[f"After sending email"] = clts.deltat(tstart)        # add an entry to elapt dictionary
+
 else:
   print(f"Tstamp not included to send emails ({horaemail}).")
   clts.listtimes()
