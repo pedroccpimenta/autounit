@@ -794,6 +794,7 @@ In order to send email (smtp / SSL @ gmail), a last credentials file is needed, 
 # Envia email
 if enviro=="render":
   send_mail=False
+  send_mail=True
 else:
   if random.randint(1, 10) > 2:
     send_mail=False

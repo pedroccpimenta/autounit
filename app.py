@@ -232,9 +232,10 @@ def logs():
         ):
         print(p)
         cdir = cdir + f"<br> - {p}"
-        if str(p).split(".")[-1].lower() == "json"  and str(p)[-8:]=='run.json':
+        #if str(p).split(".")[-1].lower() == "json"  and str(p)[-8:]=='run.json':
+        if   str(p)[-8:]=='run.json':
         
-            if p in ['PCP_snflk_c_run.json'] or "snflk_data" in str(p):
+            if  "snflk_data" in str(p):
                 pass
             else:
                 with open (str(p), 'r', encoding="utf-8") as fh:
