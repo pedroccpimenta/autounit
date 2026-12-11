@@ -23,6 +23,7 @@ requests
 resend
 schedule
 snowflake-connector-python
+sshtunnel
 
 # optional / disabled
 # duckdb
