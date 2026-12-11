@@ -417,9 +417,9 @@ for db in dblist:
 
       if dbcreds['dest_host']=="baze.cm-maia.pt":   # tunnel
         if enviro == "google colab":
-           id_rsa_content = userdata.get(f'{user.lower()}-id_rsa')
+           id_rsa_content = userdata.get(f'{user}-id_rsa')
         elif enviro == "render":
-          with open(f"/etc/secrets/{user.lower()}-id_rsa") as ff:
+          with open(f"/etc/secrets/{user}-id_rsa") as ff:
               id_rsa_content = fh.read()
         else:
           try:
