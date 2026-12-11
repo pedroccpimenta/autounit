@@ -231,9 +231,10 @@ def logs():
                     key=lambda p:(p.is_file(), p.name.lower())
         ):
         #   print(p)
-        cdir = cdir + f"<br> - {p}"
+        #cdir = cdir + f"<br> - {p}"
         #if str(p).split(".")[-1].lower() == "json"  and str(p)[-8:]=='run.json':
         if   str(p)[-8:]=='run.json':
+            cdir = cdir + f"<br> - {p}"
         
             if  "snflk_data" in str(p):
                 pass
@@ -241,6 +242,7 @@ def logs():
                 with open (str(p), 'r', encoding="utf-8") as fh:
                     cdir = cdir+ "<table border=1 cellspacing=0><tr><td><pre>" + json.dumps(json.loads(fh.read()), indent=3) +"</pre></table>"
         elif str(p).split(".")[-1].lower() == "html":
+            cdir = cdir + f"<br> - {p}"
             print (str(p))
             print (str(p))
             print (str(p))
@@ -253,6 +255,7 @@ def logs():
         'requirements.txt',
         'README.md'
         ]:
+            cdir = cdir + f"<br> - {p}"
             with open (str(p), 'r', encoding='utf-8') as fh:
                 cdir = cdir+ "<table border=1 cellspacing=0><tr><td>" + fh.read() +"</table>"
         
