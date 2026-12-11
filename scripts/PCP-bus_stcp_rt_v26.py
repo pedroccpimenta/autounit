@@ -44,6 +44,7 @@ from urllib.parse import quote
 enviro = None
 
 import os, sys
+env = os.environ
 
 if "google.colab" in sys.modules:
     enviro = "google colab"
