@@ -788,7 +788,6 @@ In order to send email (smtp / SSL @ gmail), a last credentials file is needed, 
 }
 ```
 
-Again, the filename of this file could be parametrized as \<user\>-\<email service\> or \<user\>-\<email service\>-\<hostname\> - to be discussed.
 """
 
 # Registos clts
