@@ -420,7 +420,7 @@ for db in dblist:
            id_rsa_content = userdata.get(f'{user}-id_rsa')
         elif enviro == "render":
           with open(f"/etc/secrets/{user}-id_rsa") as ff:
-              id_rsa_content = fh.read()
+              id_rsa_content = ff.read()
         else:
           try:
             clts.elapt[f"... reading {user}-id_rsa..."] = clts.deltat(tstart)
