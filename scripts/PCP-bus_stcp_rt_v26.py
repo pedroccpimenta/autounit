@@ -618,7 +618,7 @@ for db in dblist:
            id_rsa_content = userdata.get(f'{user.lower()}-id_rsa')
         elif enviro == "render":
           with open(f"/etc/secrets/{user.lower()}-id_rsa") as f:
-            id_rsa_content = json.load(f)
+            id_rsa_content = f.read()
         else:
           try:
             with open(f"./secrets/{user.lower()}-id_rsa") as f:
