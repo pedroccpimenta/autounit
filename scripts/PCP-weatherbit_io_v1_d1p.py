@@ -285,7 +285,7 @@ if leitura==True:
       url = f"https://api.weatherbit.io/v2.0/current?key={api_key}&lat=41.234&lon=-8.623"
       res = requests.get(url, headers={"Accept": "application/json"})
 
-      print(res.text)
+      #print(res.text)
       text = res.text
       data=json.loads(res.text)
       with open("weatherbit.io_log.json", "w", encoding="utf-8") as fh:
@@ -305,7 +305,7 @@ else:
 
     with open(datafile, encoding="utf-8") as fh:
       text = fh.read()
-      print ("text:", text)
+      #print ("text:", text)
       data = json.loads(text)
       tom =  f"Reading data from file {datafile} ({len(text)} bytes) ⚠️"
       clts.elapt[tom] = clts.deltat(tstart)
@@ -313,8 +313,8 @@ else:
 
 #print (json.dumps(rows))
 print ("eventually...")
-print (text)
-print (data)
+#print (text)
+#print (data)
 
 onerror = False
 ## Parsing the data
@@ -358,9 +358,9 @@ if data['count']>0:
   dt = datetime.datetime.fromtimestamp(torec['ts'], tz=zoneinfo.ZoneInfo("Europe/Lisbon"))
 
   print(dt, torec['ob_time'])
-  print (tosql)
+  #print (tosql)
   sql=tosql
-  print (sql)
+  #print (sql)
 
 else:
   tom=f"⛔ No data received"
@@ -390,7 +390,7 @@ for db in dblist:
         with open(f"./secrets/{user}-{db}.json") as f:
           dbcreds = json.load(f)
 
-      print("\n----------", json.dumps(dbcreds))
+      #print("\n----------", json.dumps(dbcreds))
       if dbcreds['dest_host']=="baze.cm-maia.pt":
        # tunnel
         if enviro == "jupyter":
@@ -514,7 +514,7 @@ for db in dblist:
 if True:
   url = f"https://api.weatherbit.io/v2.0/subscription/usage?key={api_key}"
   res = requests.get(url, headers={"Accept": "application/json"})
-  print(res.text)
+  #print(res.text)
 
 #enviro
 

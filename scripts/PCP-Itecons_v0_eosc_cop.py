@@ -110,6 +110,8 @@ else:
   print("LOCAL enviro:", enviro)
   pass
 
+from confluent_kafka import Producer
+from confluent_kafka.admin import AdminClient, NewTopic
 
 import clts_pcp as clts
 import pymysql
@@ -219,7 +221,7 @@ else:
     print("__file__", __file__)
     script_path=os.path.abspath(__file__)
     script_name=os.path.basename(script_path)
-
+    scriptname = script_name
     path = __file__.replace('\\', "/").split('/')
     user = path[-1].split("-")[0]
     script_url=f"{script_name}@{hostname}"
@@ -353,7 +355,9 @@ map = {
 
 
 for db in dblist:
-    clts.elapt[f"Connecting to `{db}`"] = clts.deltat(tstart)
+    tom = f"Connecting to `{db}`"
+    print(tom)
+    clts.elapt[tom] = clts.deltat(tstart)
 
     try:
     #if True:
@@ -516,7 +520,55 @@ for db in dblist:
 
 
 
-# In[7]:
+try:
+  kafka_service = "kafka_mosure"
+  user = "PCP"
+
+  if enviro == "google colab":
+    kcreds = json.loads(userdata.get(f'{user}-{kafka_service}.json'))
+    pemcontent = userdata.get(f'{user}-{kafka_service}.pem')
+    with open(f'{user}-{kafka_service}.pem', 'w') as fh:
+      fh.write(pemcontent)
+    pemloc = f'{user}-{kafka_service}.pem'
+  elif enviro=="render":
+    kcreds = json.loads(open(f'/etc/secrets/{user}-{kafka_service}.json', 'r').read())
+    #pemfile = open(f'/etc/secrets/{user}-{kafka_service}.pem',"r").read()
+    pemloc =  f'/etc/secrets/{user}-{kafka_service}.pem'
+
+  else:
+    kcreds = json.loads(open(f'./secrets/{user}-{kafka_service}.json', 'r').read())
+    #pemfile = open(f'./secrets/{user}-{kafka_service}.pem', 'r').read()
+    pemloc =  f'./secrets/{user}-{kafka_service}.pem'
+
+  #print ("kcreds:", kcreds)
+  #print ("pemfile:", pemfile)
+
+  conf = {
+      "bootstrap.servers": kcreds['bootstrap.servers'],
+      "security.protocol": kcreds['security.protocol'],
+      "sasl.mechanisms": kcreds["sasl.mechanisms"],
+      "sasl.username": kcreds["sasl.username"],
+      "sasl.password": kcreds["sasl.password"],
+      "ssl.ca.location": pemloc
+  }
+
+  print (json.dumps(conf, sort_keys=True, indent=2))
+
+
+  p = Producer(conf)
+
+  msg = { "tstamp": str(datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Lisbon")))[:19]  , "script":scriptname, "enviro":enviro}
+  p.produce("data_collection", key="script", value=json.dumps(msg))
+  p.flush()
+
+  tom = "✅ message sent succesfuly to kafka@mosure"
+  print(tom)
+  clts.elapt[tom]=clts.deltat(tstart)
+
+except Exception as err:
+  tom = f"🚧 Error in kafka@mosure: {err}"
+  print(tom)
+  clts.elapt[tom]=clts.deltat(tstart)
 
 
 #
@@ -524,7 +576,7 @@ for db in dblist:
 
 clts.elapt["Overall (before email):"]=clts.deltat(tstart)
 hora=str(datetime.datetime.now())[11:13]
-horaemail= [f"{i:02d}" for i in range(1, 25)]
+horaemail= [f"{i:02d}" for i in range(0, 25)]
 
 if enviro=='render':
   horaemail=['07', '11',   '15',   '18',  "20",  '22' ]

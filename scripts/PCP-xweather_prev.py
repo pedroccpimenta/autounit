@@ -162,39 +162,33 @@ else:
       except Exception as error:
         tom=f"🚧 error reading data from dumpfile: {error}."
 
-
   else:
       tom="🚧 Data collection step not excuted due to previous error(s)."
-
 
 print (tom)
 clts.elapt[tom] = clts.deltat(tstart)
 print("error:", error)
 
-if False:
-  with open("xweather_forecast_data.json", "w") as dumpfile:
-        dumpfile.write(json.dumps(data) )
-
 # Data pre-processing
 print("- error:", error)
 if not error:
   try:
-    print (data)
-    print(data['response'])
-    print(len(data['response']))
-    print(data['response'][0]['periods'])
-    print(len(data['response'][0]['periods']))
+    #print (data)
+    #print(data['response'])
+    #print(len(data['response']))
+    #print(data['response'][0]['periods'])
+    #print(len(data['response'][0]['periods']))
 
-    print("um periodo",data['response'][0]['periods'][0])
+    #print("um periodo",data['response'][0]['periods'][0])
     k=0
     for ak in data['response'][0]['periods'][0].keys():
-      print (ak, end =", ")
+      #print (ak, end =", ")
       k+=1
       if k%5==0:
         print()
-    print()
-    for ep in data['response'][0]['periods']:
-      print (ep)
+    #print()
+    #for ep in data['response'][0]['periods']:
+    #  print (ep)
 
     if False:
       for ep in data['response'][0]['periods']:
@@ -224,7 +218,7 @@ if not error:
         prevtotal+=ep['solradWM2']
     print (prevtotal)
 
-    print(arrp)
+    #print(arrp)
   except Exception as error:
     tom=f"🚧 Data pre-processing: {error}"
 else:

@@ -1,18 +1,14 @@
-# standard library (do not include — causes errors)
-# os
-# socket
-# subprocess
-# sys
-# time
+# standard library (do not include — cause errors)
+# os, socket, subprocess, sys, time
 
 # third party
+flask
+gunicorn   # necessary for render
+
 clts_pcp
-confluent-kafka 
 couchbase
 crate
 cryptography
-flask
-gunicorn
 mailersend
 
 psutil
@@ -23,12 +19,15 @@ requests
 resend
 schedule
 snowflake-connector-python
-sshtunnel
+sshtunnel   # necessário para acesso a baze
+paramiko[dss] # necessário para acesso a baze
 
-# optional / disabled
+# dec. 2026
+confluent-kafka 
+oracledb
+
+# not currently used
 # duckdb
 # flask_apscheduler
 # google
-paramiko[dss] - necessário para d5gate (acesso a baze)
 # pygsheets
-
