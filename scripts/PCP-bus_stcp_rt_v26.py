@@ -28,6 +28,35 @@ PCP, 29/9/2026
 ## imports
 ##
 
+
+import os, subprocess, sys
+
+if not os.path.isdir("d5hivekit") :      # cloud notebooks only
+    if not os.path.isdir("autounit"):
+        subprocess.run("git clone --depth 1 --filter=blob:none --sparse "
+            "https://github.com/pedroccpimenta/autounit.git".split(), check=True)
+    subprocess.run("git -C autounit sparse-checkout set --no-cone /d5hivekit/".split(), check=True)
+    subprocess.run("git -C autounit pull".split(), check=True)
+    sys.path.insert(0, os.path.abspath("autounit"))
+
+# import all the functions / helpers of d5hivekit as bees' kit (bkit)
+if "__file__" in globals():            # a .py script, not a notebook
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    if os.path.isdir(os.path.join(root, "d5hivekit")):
+        sys.path.insert(0, root)
+
+import d5hivekit as bk
+
+e = bk.get_enviro(verbose=False)
+
+globals().update(e)
+
+context= f"1️⃣ Qart | {hostname} ({ip}) | {user} | {script_name} | {now}"
+
+print(enviro)
+print(context)
+
+
 import datetime
 import json
 import requests
@@ -90,6 +119,9 @@ if enviro == "google colab":   # Google colab
 import pymysql
 import pymongo
 import psycopg
+#import zoneinfo
+
+from confluent_kafka import Producer
 
 import paramiko
 from sshtunnel import SSHTunnelForwarder
@@ -151,6 +183,7 @@ else:
     path = __file__.replace('\\', "/").split('/')
     user = path[-1].split("-")[0]
     datapath="../data/"
+    script_name=scriptname
 
     parts=[hostname, user,path[-2], path[-1]]
 
@@ -777,6 +810,31 @@ for db in dblist:
       status='onerror'
 #clts.listtimes()
 
+
+# sending a message through kafka
+#
+
+error = None
+kafka_service = "kafka_mosure"
+kafka_creds = f"{user}-{kafka_service}.json"
+kafka_cert = f"{user}-{kafka_service}.pem"
+
+try:
+      topic = "data collection"
+      tstamp = str(datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Lisbon")))[:19]
+      msg = { "tstamp": tstamp , "script":script_name, "enviro":enviro}
+
+      tom, lenmsg, error = bk.send_kafka(topic, msg, kafka_creds, kafka_cert)
+except Exception as err:
+      tom = f"🚧 {err} while sending to kafka {kafka_service}"
+      print(error)
+
+print(tom)
+clts.elapt[tom] = clts.deltat(tstart)
+
+
+
+
 """# Sending tasks summary by email
 
 In order to send email (smtp / SSL @ gmail), a last credentials file is needed, in the form:
@@ -793,6 +851,9 @@ In order to send email (smtp / SSL @ gmail), a last credentials file is needed, 
 ```
 
 """
+
+
+
 
 # Registos clts
 # Envia email

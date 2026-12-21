@@ -614,7 +614,18 @@ def edittasks():
         else:
             bgcolor = 'lime' if status[ek] == "on" else "orange"
 
-            table += f"<tr><td align=center>  <button name='{ek}' id='s_{ek}' value='{status[ek]}' onclick='submit()' style='background:{bgcolor}' title='click to change status'> {status[ek]} <td>{ek}<td>{tasks[ek]['call']} {tasks[ek]['script']}<td>{tasks[ek]['lrun']}"
+            table += f"<tr><td align=center>  <button name='{ek}' id='s_{ek}' value='{status[ek]}' onclick='submit()' style='background:{bgcolor}' title='click to change status'> {status[ek]} <td>{ek}<td>{tasks[ek]['call']} {tasks[ek]['script']}"
+            if 'ret' in  tasks[ek].keys():
+                if tasks[ek]['ret']=="- not yet called -":
+                    table +="<td align=center>-"
+                else:
+                    table +=f"<td>{tasks[ek]['lrun']}"
+            else:
+                table +="<td align=center>-"
+
+            #table +="<td>{tasks[ek]['lrun']}"
+
+
             table += f"<td align=right>{tasks[ek]['period']:.0f}"
 
             if 'ret' in  tasks[ek].keys():

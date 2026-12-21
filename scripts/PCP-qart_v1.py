@@ -83,7 +83,7 @@ from confluent_kafka import Producer
 import oracledb
 import pymysql
 import psycopg
-
+import random
 import clts_pcp as clts
 
 # Start clts observability
@@ -539,12 +539,14 @@ clts.elapt[tom] = clts.deltat(tstart)
 # sending an email message
 #
 
-email_addresses = ["pedroccpimenta@gmail.com"]     # just you, for the test
+if random.random() > 0.9:
 
-sent, lenmsg, errors = bk.send_email(
-    subject=context,
-    toem=clts.listtimes(),
-    email_addresses=email_addresses,
-    gmail_creds="configGMail_PCP.json",
-    resend_creds=None,
-)
+  email_addresses = ["pedroccpimenta@gmail.com"]   
+
+  sent, lenmsg, errors = bk.send_email(
+      subject=context,
+      toem=clts.listtimes(),
+      email_addresses=email_addresses,
+      gmail_creds="configGMail_PCP.json",
+      resend_creds=None,
+  )

@@ -116,7 +116,7 @@ from confluent_kafka.admin import AdminClient, NewTopic
 import clts_pcp as clts
 import pymysql
 import psycopg
-
+import random
 print(f"... done, current env:{enviro}")
 
 
